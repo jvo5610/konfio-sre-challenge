@@ -1,0 +1,49 @@
+service:
+  name: loan-api
+  environment: prod
+  tags:
+    Owner: sre
+    System: lending
+
+alb:
+  arn_suffix: null
+  target_group_arn_suffix: null
+
+remote_state:
+  enabled: true
+  s3:
+    bucket: my-tf-state-bucket
+    key: prod/alb/stack.tfstate
+    region: us-east-1
+    role_arn: null
+  outputs:
+    lb_arn_suffix: lb_arn_suffix
+    tg_arn_suffix: tg_arn_suffix
+
+actions:
+  alarm_actions:
+    - arn:aws:sns:us-east-1:111111111111:prod-oncall
+  ok_actions: []
+
+alarms:
+  period_seconds: 60
+
+  error_rate_5xx:
+    enabled: true
+    threshold_percent: 1
+    evaluation_periods: 5
+    datapoints_to_alarm: 3
+    treat_missing_data: notBreaching
+
+  latency_p95:
+    enabled: true
+    threshold_ms: 1500
+    evaluation_periods: 5
+    datapoints_to_alarm: 3
+    treat_missing_data: notBreaching
+    require_target_group: true
+
+dashboard:
+  create: true
+  name: null
+
